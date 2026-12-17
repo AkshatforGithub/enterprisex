@@ -20,8 +20,11 @@ export async function once<T>(client: PoolClient, scope: string, key: string, us
     [scope, key, userId, reqJson],
   );
   if (!rows[0]) {
-    const { rows: [prev] } = await client.query("SELECT request, response FROM idempotency_keys WHERE scope = $1 AND key = $2", [scope, key]);
-    if (JSON.stringify(prev.request) !== JSON.stringify(JSON.parse(reqJson))) throw unprocessable("KEY_REUSED", "This Idempotency-Key was used for a different request");
+    const { rows: [prev] } = await client.query(
+      "SELECT request = $3::jsonb AS same, response FROM idempotency_keys WHERE scope = $1 AND key = $2",
+      [scope, key, reqJson],
+    );
+    if (!prev.same) throw unprocessable("KEY_REUSED", "This Idempotency-Key was used for a different request");
     if (!prev.response) throw conflict("IN_PROGRESS", "The original request is still running");
     return { replayed: true, result: prev.response as T };
   }
