@@ -1,5 +1,7 @@
 # EnterpriseX
 
+**Live:** https://enterprisex-beta.vercel.app
+
 An ERP for a small trading company: purchasing with approvals, goods receipt, stock with moving-average valuation, sales order-to-cash, vendor bills with three-way match, payments, a double-entry general ledger with period close, reports, an audit trail and an assistant that answers from the records the signed-in user is allowed to see.
 
 Every business document posts to stock and the ledger in a single database transaction, so the books always balance and the stock value always equals the Inventory account.
