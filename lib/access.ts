@@ -22,7 +22,7 @@ export const PERMISSIONS = {
   "report.view": ["finance", "manager", "admin"],
   "audit.view": ["admin", "finance"],
   "export.run": ["finance", "admin"],
-  "proposal.decide": ["manager", "finance"],
+  "proposal.decide": ["procurement"],
 } satisfies Record<string, Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

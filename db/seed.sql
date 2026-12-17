@@ -61,7 +61,7 @@ INSERT INTO stock_moves (item_id, warehouse_id, qty, value, source_type, source_
 SELECT o.item_id, o.wh, o.qty, o.qty * i.standard_cost, 'opening', 1, '2026-10-01'
 FROM (VALUES
   (1, 'MUM-WH1', 12), (2, 'MUM-WH1', 6), (3, 'MUM-WH1', 25), (4, 'MUM-WH1', 4),
-  (5, 'MUM-WH1', 5),  (6, 'MUM-WH1', 4), (7, 'MUM-WH1', 40), (8, 'MUM-WH1', 60),
+  (5, 'MUM-WH1', 5),  (6, 'MUM-WH1', 4), (7, 'MUM-WH1', 18), (8, 'MUM-WH1', 60),
   (1, 'BLR-WH1', 6),  (2, 'BLR-WH1', 10), (3, 'BLR-WH1', 15), (4, 'BLR-WH1', 30),
   (5, 'BLR-WH1', 6),  (6, 'BLR-WH1', 2),  (7, 'BLR-WH1', 30), (8, 'BLR-WH1', 3)
 ) AS o(item_id, wh, qty) JOIN items i ON i.id = o.item_id;
