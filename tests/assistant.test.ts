@@ -6,7 +6,6 @@ import * as agent from "@/lib/services/agent";
 import * as assistant from "@/lib/services/assistant";
 import type { User } from "@/lib/user";
 
-const realKey = process.env.GROQ_API_KEY;
 const realStream = assistant.provider.stream;
 
 beforeAll(async () => {

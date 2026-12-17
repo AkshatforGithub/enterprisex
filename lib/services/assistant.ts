@@ -96,7 +96,7 @@ export async function feedback(user: User, raw: unknown) {
 }
 
 export async function stats() {
-  const [s] = await query(
+  const [s] = await query<Record<"total" | "llm" | "template" | "blocked" | "errors" | "thumbs_up" | "thumbs_down" | "p50_ms", number>>(
     `SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE mode = 'llm')::int AS llm, COUNT(*) FILTER (WHERE mode = 'template')::int AS template,
             COUNT(*) FILTER (WHERE mode = 'blocked')::int AS blocked, COUNT(*) FILTER (WHERE mode = 'error')::int AS errors,
             COUNT(*) FILTER (WHERE feedback = 'up')::int AS thumbs_up, COUNT(*) FILTER (WHERE feedback = 'down')::int AS thumbs_down,

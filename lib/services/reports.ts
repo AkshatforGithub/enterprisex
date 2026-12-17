@@ -52,8 +52,10 @@ export async function aging(user: User) {
 export async function pipeline(user: User) {
   const params: unknown[] = [];
   const poWhere = branchFilter(user, "branch_id", params);
-  const purchase = await query(`SELECT status, COUNT(*)::int AS count, SUM(subtotal)::float8 AS value FROM purchase_orders WHERE ${poWhere} GROUP BY status`, params);
-  const sales = await query(`SELECT status, COUNT(*)::int AS count, SUM(total)::float8 AS value FROM sales_orders WHERE ${poWhere} GROUP BY status`, params);
+  const [purchase, sales] = await Promise.all([
+    query(`SELECT status, COUNT(*)::int AS count, SUM(subtotal)::float8 AS value FROM purchase_orders WHERE ${poWhere} GROUP BY status`, params),
+    query(`SELECT status, COUNT(*)::int AS count, SUM(total)::float8 AS value FROM sales_orders WHERE ${poWhere} GROUP BY status`, params),
+  ]);
   return { purchase, sales };
 }
 
@@ -76,13 +78,18 @@ export async function journalCsv(user: User, from?: string, to?: string) {
   return [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n") + "\n";
 }
 
+export type StockRow = {
+  item_id: number; sku: string; name: string; warehouse_id: string; on_hand: number; reorder_level: number;
+  reserved: number; available: number; value: number; incoming: number; low: boolean;
+};
+
 /** Stock per warehouse with what confirmed orders have reserved; low = available below reorder level. */
 export async function stock(user: User) {
   requirePerm(user, "stock.view");
   const params: unknown[] = [];
   const where = [branchFilter(user, "w.branch_id", params)];
   if (user.role === "warehouse") { params.push(user.warehouse_id); where.push(`w.id = $${params.length}`); }
-  return query(
+  return query<StockRow>(
     `SELECT i.id AS item_id, i.sku, i.name, w.id AS warehouse_id, COALESCE(s.qty, 0) AS on_hand, i.reorder_level,
             COALESCE(r.reserved, 0)::int AS reserved, COALESCE(s.qty, 0) - COALESCE(r.reserved, 0)::int AS available,
             COALESCE(s.value, 0)::float8 AS value,
